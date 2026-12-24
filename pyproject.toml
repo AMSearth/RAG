@@ -9,6 +9,9 @@ authors = [
 requires-python = ">=3.14"
 dependencies = [
     "dotenv>=0.9.9",
+    "langchain>=1.4.7",
+    "pypdf>=7.4.2",
+    "sentence-transformers>=6.3.0",
     "torch>=2.16.0",
     "transformers>=5.27.1",
 ]
