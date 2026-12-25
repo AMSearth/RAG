@@ -1,5 +1,21 @@
 from pypdf import PdfReader
 from langchain_core.documents import Document
+from langchain_text_splitters import RecursiveCharacterTextSplitter
+from langchain_huggingface import HuggingFaceEmbeddings
+from langchain_chroma import Chroma
+
+
+model = HuggingFaceEmbeddings(
+        model_name='sentence-transformers/all-MiniLM-L6-v2',
+        encode_kwargs={'normalize_embeddings': True}
+        )
+
+Chroma(
+        collection_name='medical_data',
+        embedding_function=model,
+        persist_directory='./chroma'
+        )
+
 
 def read_pdf(fname):
     docs = []
@@ -13,8 +29,19 @@ def read_pdf(fname):
 
 
 def main():
-    doc = read_pdf('symptoms.pdf')
-    print(len(doc))
+
+    docs = read_pdf('symptoms.pdf')
+
+    splitter = RecursiveCharacterTextSplitter.from_tiktoken_encoder(
+            chunk_size=110,
+            chunk_overlap=10
+        )
+
+    chunks = splitter.split_documents(docs)
+    texts = [chunk.page_content for chunk in chunks]
+    vectors = model.embed_documents(texts)
+
+
 
 if __name__ == "__main__":
     main()
